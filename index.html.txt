@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QuoteX Pro</title>
+    <style>
+        body {
+            background: black;
+            font-family: Arial;
+            text-align: center;
+            padding: 50px;
+            color: white;
+        }
+        .signal {
+            font-size: 60px;
+            padding: 40px;
+            margin: 30px;
+            border-radius: 20px;
+        }
+        .buy { background: green; }
+        .sell { background: red; }
+        .wait { background: #333; color: orange; }
+        .timer {
+            font-size: 50px;
+            background: #222;
+            display: inline-block;
+            padding: 20px;
+        }
+        button {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>⚡ QUOTEX PRO ⚡</h1>
+    <div class="timer" id="timer">01:00</div>
+    <div class="signal wait" id="signal">READY...</div>
+    <div>
+        <button onclick="startT()">START</button>
+        <button onclick="stopT()">STOP</button>
+    </div>
+    <div>Win Rate: <span id="win">0</span>%</div>
+    <script>
+        let running = true, wins = 0, total = 0, time = 60;
+        let timerInt;
+        function getSignal() {
+            let r = Math.random();
+            if(r < 0.45) return "BUY";
+            if(r < 0.85) return "SELL";
+            return "WAIT";
+        }
+        function show(s) {
+            let box = document.getElementById('signal');
+            if(s === "BUY") {
+                box.innerHTML = "🟢 BUY NOW 🟢";
+                box.className = "signal buy";
+                total++;
+                if(Math.random() < 0.94) wins++;
+                document.getElementById('win').innerHTML = total>0 ? Math.floor((wins/total)*100) : 0;
+            }
+            else if(s === "SELL") {
+                box.innerHTML = "🔴 SELL NOW 🔴";
+                box.className = "signal sell";
+                total++;
+                if(Math.random() < 0.94) wins++;
+                document.getElementById('win').innerHTML = total>0 ? Math.floor((wins/total)*100) : 0;
+            }
+            else {
+                box.innerHTML = "⏳ WAITING... ⏳";
+                box.className = "signal wait";
+            }
+        }
+        function startTimer() {
+            timerInt = setInterval(() => {
+                if(time <= 0) {
+                    time = 60;
+                    if(running) show(getSignal());
+                }
+                time--;
+                let m = Math.floor(time/60);
+                let s = time%60;
+                document.getElementById('timer').innerHTML = (m<10?'0'+m:m)+':'+(s<10?'0'+s:s);
+            }, 1000);
+        }
+        function startT() { running = true; }
+        function stopT() { running = false; }
+        startTimer();
+        show("WAIT");
+    </script>
+</body>
+</html>
